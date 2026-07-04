@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Conversor de Endulzantes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #1E1A18;
+    --panel: #2A2422;
+    --panel-2: #332B27;
+    --brass: #C6A34B;
+    --brass-dim: #8C7638;
+    --lcd: #F2B84B;
+    --lcd-dim: #6B4E1E;
+    --ink: #EDE6DC;
+    --ink-dim: #A79A8C;
+    --line: #443B35;
+    --good: #7FAE86;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding:32px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    color:var(--brass);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:34px;
+    line-height:1.1;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .sub{
+    color:var(--ink-dim);
+    font-size:14.5px;
+    margin:0 0 28px;
+    max-width:52ch;
+  }
+
+  /* --- Scale panel --- */
+  .scale{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 30px -14px rgba(0,0,0,.6);
+    margin-bottom:26px;
+  }
+  .scale-label{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--ink-dim);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .readout{
+    background:#141110;
+    border:1px solid #000;
+    border-radius:8px;
+    padding:18px 20px;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.6);
+  }
+  .readout input{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    font-family:'Space Mono',monospace;
+    font-size:44px;
+    font-weight:700;
+    color:var(--lcd);
+    text-shadow:0 0 14px rgba(242,184,75,.35);
+    width:100%;
+    -moz-appearance:textfield;
+  }
+  .readout input::-webkit-outer-spin-button,
+  .readout input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .readout input::placeholder{color:var(--lcd-dim);}
+  .unit{
+    font-family:'Space Mono',monospace;
+    font-size:16px;
+    color:var(--lcd-dim);
+    letter-spacing:.05em;
+  }
+  .quicks{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+  .quicks button{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--ink-dim);
+    padding:7px 12px;
+    border-radius:100px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .quicks button:hover{border-color:var(--brass);color:var(--brass);}
+
+  /* --- Results --- */
+  .results-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin:6px 0 10px;
+  }
+  .results-head span{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--ink-dim);
+    text-transform:uppercase;
+  }
+  .rows{
+    border-top:1px solid var(--line);
+  }
+  .row{
+    display:grid;
+    grid-template-columns:1fr auto auto;
+    gap:14px;
+    align-items:center;
+    padding:13px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .row .name{
+    font-size:15px;
+    font-weight:500;
+  }
+  .row .factor{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:var(--ink-dim);
+    text-align:right;
+  }
+  .row .factor.exact{color:var(--good);}
+  .row .amount{
+    font-family:'Space Mono',monospace;
+    font-size:19px;
+    font-weight:700;
+    color:var(--brass);
+    min-width:92px;
+    text-align:right;
+  }
+  .row .amount small{
+    font-size:12px;
+    font-weight:400;
+    color:var(--ink-dim);
+  }
+
+  /* --- Formulas --- */
+  .formulas{
+    margin-top:34px;
+  }
+  .formulas h2{
+    font-family:'Fraunces',serif;
+    font-size:19px;
+    font-weight:600;
+    margin:0 0 4px;
+  }
+  .formulas .sub{margin-bottom:16px;}
+  .fcard{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-bottom:12px;
+  }
+  .fcard .ftitle{
+    font-size:14px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .fcard code{
+    display:block;
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    color:var(--lcd);
+    background:#141110;
+    border-radius:6px;
+    padding:10px 12px;
+    margin-bottom:8px;
+    overflow-x:auto;
+  }
+  .fcard p{
+    font-size:13px;
+    color:var(--ink-dim);
+    margin:0;
+    line-height:1.5;
+  }
+
+  .stevia-tool{
+    margin-top:8px;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:10px;
+    align-items:center;
+  }
+  .stevia-tool label{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:var(--ink-dim);
+    display:block;
+    margin-bottom:5px;
+  }
+  .stevia-tool input{
+    width:100%;
+    background:#141110;
+    border:1px solid var(--line);
+    border-radius:6px;
+    color:var(--lcd);
+    font-family:'Space Mono',monospace;
+    font-size:15px;
+    padding:9px 10px;
+    outline:none;
+  }
+  .stevia-tool input:focus{border-color:var(--brass);}
+  .arrow{color:var(--brass-dim);font-size:18px;text-align:center;margin-top:14px;}
+
+  footer{
+    margin-top:36px;
+    font-size:11.5px;
+    color:var(--ink-dim);
+    border-top:1px solid var(--line);
+    padding-top:14px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Repostería saludable · Consulta rápida</div>
+  <h1>Conversor de Endulzantes</h1>
+  <p class="sub">Pesa el azúcar que pide tu receta y obtén al instante cuánto usar de cada endulzante alternativo.</p>
+
+  <div class="scale">
+    <div class="scale-label">Azúcar que pide la receta</div>
+    <div class="readout">
+      <input type="number" id="sugarInput" placeholder="0" min="0" step="1" value="100">
+      <span class="unit">gramos</span>
+    </div>
+    <div class="quicks">
+      <button onclick="setSugar(50)">50 g</button>
+      <button onclick="setSugar(100)">100 g</button>
+      <button onclick="setSugar(200)">200 g</button>
+      <button onclick="setSugar(500)">500 g</button>
+    </div>
+  </div>
+
+  <div class="results-head">
+    <span>Equivalencia por endulzante</span>
+    <span id="sugarEcho">100 g azúcar</span>
+  </div>
+  <div class="rows" id="rows"></div>
+
+  <div class="formulas">
+    <h2>Fórmulas rápidas</h2>
+    <p class="sub">Las mismas cuentas que usa la tabla de arriba, por si necesitas aplicarlas a mano.</p>
+
+    <div class="fcard">
+      <div class="ftitle">Reemplazo 1:1 (xilitol, panela, fruto del monje + alulosa, fruto del monje + eritritol)</div>
+      <code>gramos de endulzante = gramos de azúcar</code>
+      <p>Se usa la misma cantidad que pide la receta, sin recalcular nada.</p>
+    </div>
+
+    <div class="fcard">
+      <div class="ftitle">Reemplazo con porcentaje adicional (alulosa +33% · eritritol +25% · azúcar de coco +10%)</div>
+      <code>gramos de endulzante = gramos de azúcar × (1 + % adicional)</code>
+      <p>Ej: 100 g de azúcar × 1.33 = 133 g de alulosa pura.</p>
+    </div>
+
+    <div class="fcard">
+      <div class="ftitle">Reemplazo con descuento (miel / jarabes ≈ −30%)</div>
+      <code>gramos de endulzante = gramos de azúcar × 0.70</code>
+      <p>Ej: 100 g de azúcar × 0.70 = 70 g de miel o jarabe.</p>
+    </div>
+
+    <div class="fcard">
+      <div class="ftitle">Stevia (potencia 150×): calculadora</div>
+      <code>g de stevia = g de azúcar ÷ 150</code>
+      <p>Regla del frasco: 0.1 g de stevia (≈1 cdta medida del frasco) equivale a 15 g de azúcar.</p>
+      <div class="stevia-tool">
+        <div>
+          <label>Azúcar a reemplazar (g)</label>
+          <input type="number" id="steviaSugar" value="100" min="0">
+        </div>
+        <div class="arrow">→</div>
+        <div>
+          <label>Stevia necesaria (g)</label>
+          <input type="text" id="steviaResult" readonly>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Los factores de conversión provienen del material de la clase (equivalencias por 100 g de azúcar). Son referenciales: el punto de dulzor final depende de la marca y pureza del endulzante — siempre valida en el empaque.
+  </footer>
+</div>
+
+<script>
+  const sweeteners = [
+    { name: "Panela", factor: 1, exact: true },
+    { name: "Xilitol", factor: 1, exact: true },
+    { name: "Fruto del monje + alulosa", factor: 1, exact: true },
+    { name: "Fruto del monje + eritritol", factor: 1, exact: true },
+    { name: "Azúcar de coco", factor: 1.10, exact: false, label: "+10%" },
+    { name: "Eritritol puro", factor: 1.25, exact: false, label: "+25%" },
+    { name: "Alulosa pura", factor: 1.33, exact: false, label: "+33%" },
+    { name: "Miel / jarabes", factor: 0.70, exact: false, label: "−30%" },
+    { name: "Stevia", factor: 1/150, exact: false, label: "1g = 150g azúcar" },
+  ];
+
+  const input = document.getElementById('sugarInput');
+  const rowsEl = document.getElementById('rows');
+  const echo = document.getElementById('sugarEcho');
+
+  function fmt(n){
+    if (n < 1) return n.toFixed(2).replace(/\.00$/,'');
+    return (Math.round(n*10)/10).toString().replace('.', ',');
+  }
+
+  function render(){
+    const sugar = parseFloat(input.value) || 0;
+    echo.textContent = fmt(sugar) + ' g azúcar';
+    rowsEl.innerHTML = '';
+    sweeteners.forEach(s => {
+      const amount = sugar * s.factor;
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `
+        <div class="name">${s.name}</div>
+        <div class="factor ${s.exact ? 'exact' : ''}">${s.exact ? '1 : 1' : s.label}</div>
+        <div class="amount">${fmt(amount)} <small>g</small></div>
+      `;
+      rowsEl.appendChild(row);
+    });
+  }
+
+  function setSugar(v){
+    input.value = v;
+    render();
+  }
+
+  input.addEventListener('input', render);
+  render();
+
+  const steviaSugar = document.getElementById('steviaSugar');
+  const steviaResult = document.getElementById('steviaResult');
+  function renderStevia(){
+    const g = parseFloat(steviaSugar.value) || 0;
+    steviaResult.value = fmt(g/150) + ' g';
+  }
+  steviaSugar.addEventListener('input', renderStevia);
+  renderStevia();
+</script>
+</body>
+</html>
